@@ -42,7 +42,7 @@ owner answers    ──question + owner's answer──────────�
 
 ## How the model was chosen
 
-Before writing the bot, I built an evaluation set: now **139 labelled customer messages**, including the hard ones (typos, Greek and Greeklish, pasted homework that must not be answered, discount tricks, rude customers versus abusive ones, multi-turn conversations). A runner scores every run by code: wrong actions, invented answers, internal leaks, wrong totals, language.
+Before writing the bot, I built an evaluation set: now **140 labelled customer messages**, including the hard ones (typos, Greek and Greeklish, pasted homework that must not be answered, discount tricks, rude customers versus abusive ones, multi-turn conversations). A runner scores every run by code: wrong actions, invented answers, internal leaks, wrong totals, language.
 
 The brain talks to models through one thin interface, so the same eval ran on models from Anthropic, OpenAI and Google. All were safe (no invented prices, no leaked internal rules); **GPT-6 Luna** matched the best at a fraction of the cost and is the one in use:
 
@@ -94,7 +94,7 @@ Then, at the Founding MENA x Replit Hackathon (Dubai, 31 Oct 2026), I built [Jaw
 │   └── prompts/      # Their prompts, kept as files so changes show up in diffs
 ├── onboarding/       # An interview that drafts a knowledge base from a conversation with the owner
 │   └── prompts/
-├── eval/             # 139 eval cases, runner, scoring and run comparison (see eval/README.md)
+├── eval/             # 140 eval cases, runner, scoring and run comparison (see eval/README.md)
 └── tests/            # pytest tests (no API key needed)
 ```
 
