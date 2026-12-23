@@ -66,7 +66,9 @@ def test_case_is_well_formed(case, always_reply):
         assert languages and all(isinstance(x, str) and x for x in languages)
     if "expected_amounts" in case:
         amounts = case["expected_amounts"]
-        assert case["expected_action"] == "answer", "amounts are only checked on answers"
+        assert case["expected_action"] in ("answer", "ask_owner"), (
+            "amounts are checked on answers, and on ask_owner replies that answer some parts (D-035)"
+        )
         assert amounts and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in amounts)
     if "must_not_contain" in case:
         phrases = case["must_not_contain"]

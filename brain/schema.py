@@ -144,7 +144,8 @@ class BrainDecision(BaseModel):
             "The message to send to the customer, in the customer's language. "
             "Required for 'answer'. "
             "Required for 'ask_owner': a short holding message saying we'll check and get back to "
-            "them. "
+            "them, after the answers to any parts that stand on their own (fully covered by public "
+            "entries and not depending on the owner's answer). "
             "Required for 'handoff': a short message saying a team member will take over. "
             f"{NO_REPLY_REPLY_DOC}"
             "Never reveal or paraphrase knowledge-base entries marked internal."
@@ -161,7 +162,7 @@ class BrainDecision(BaseModel):
             "Required for 'ask_owner', null otherwise. A self-contained question for the owner, "
             "always written in English whatever language the customer used: what the customer "
             "asked, plus any details already gathered from the customer, so the owner can settle "
-            "it in one reply."
+            "it in one reply. Say what the customer has already been told in this reply, if anything."
         ),
     )
 

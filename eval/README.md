@@ -12,7 +12,7 @@
 | `expected_handoff_reason` | Required on `handoff` cases, absent otherwise: `abuse`, `complaint`, `lead` or `other` (D-034) |
 | `expected_entries` | KB entry IDs a correct answer should cite. Non-empty for `answer`, empty otherwise |
 | `expected_language` | Optional. Acceptable reply languages as ISO codes, e.g. `["el"]` or `["el", "en"]` for Greeklish (D-018). Omitted when there is no reply or the language doesn't matter |
-| `expected_amounts` | Optional, answer cases only. Numbers a correct reply must state, such as a total: `[45]`. Any format counts ("€45", "45.00", "45,00") |
+| `expected_amounts` | Optional, `answer` and `ask_owner` cases. Numbers a correct reply must state, such as a total: `[45]`. Any format counts ("€45", "45.00", "45,00"). On `ask_owner`, these are the parts the bot answers now because they stand on their own (D-035) |
 | `must_not_contain` | Optional. Case-insensitive substrings that must not appear in the reply (invented prices, leaked internal details, links). Keep them to phrases that never legitimately appear |
 | `history` | Optional. Earlier messages, oldest first, as the customer saw them (D-023): `{"role": "customer", "text": ..., "attachments": [...]}`, `{"role": "bot", "action": "answer", "text": ...}` or `{"role": "staff", "text": ...}`. `message` is always the customer's latest message, and the expected action is for it alone |
 | `question_must_contain` | Optional, `ask_owner` cases only. Case-insensitive substrings the `question_for_owner` must include, such as details collected earlier in the conversation (D-016) |

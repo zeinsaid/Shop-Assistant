@@ -232,7 +232,7 @@ A running record of the significant choices made on this project: what was decid
 - All five fields are required: the model always writes every key, using `null` or `[]` when a field doesn't apply.
 - `question_for_owner` is always written in English, whatever language the customer used (the KB and the owner side are English).
 - An `answer` must cite at least one **public** entry. Internal entries may be cited to explain the chosen action, but never count as support for an answer: everything told to a customer must come from public information (for example, a public student discount can be quoted; a discount staff give at their discretion cannot).
-- If any part of a multi-part message needs the owner, the whole message is `ask_owner`. The holding reply doesn't answer the covered parts; the bot comes back with one complete answer once the owner replies. `question_for_owner` includes every part.
+- If any part of a multi-part message needs the owner, the whole message is `ask_owner`. The holding reply doesn't answer the covered parts; the bot comes back with one complete answer once the owner replies. `question_for_owner` includes every part. *(Changed by D-035: parts that stand on their own are answered in the holding reply.)*
 - Holding replies never promise when the answer will come. The owner's availability varies, and a promised time that slips causes problems with customers.
 - `Action` is a `StrEnum`; blank strings for `reply` and `question_for_owner` count as null; unknown fields are rejected.
 - The brain's input model (`IncomingMessage`: text plus attachment metadata) lives in `brain/schema.py`. `Attachment` has no content field, so D-010 holds by construction.
@@ -483,6 +483,26 @@ The field sits right after `action` (D-019), is always written and is null for e
 Rejected: a fifth action such as `block`. D-002 keeps four actions, and abuse already behaves like a handoff (one last message, then the bot is quiet); only the routing differs, and routing belongs to the app. Also rejected: letting the app guess the reason from the reply or the cited entries. That's fragile, and the model already knows why it handed off.
 
 **Consequences:** Engine v1.1.0. Apps that build decisions themselves (test fixtures, scripted responses) must add `handoff_reason` (null when not a handoff). Results on GPT-6 Luna (`medium`, 2026-11-07): 137/139 in both modes, every handoff reason right (30/30 and 31/31 over two full runs each), no complaint labelled as abuse. The remaining misses are q069 (set aside) and the known over-€100 slip on q090/q105, at about the same rate as before (about 1 in 5 tries); the price calculator stays parked (D-014). Jawab's seed KB needs the same KB edits.
+
+---
+
+## D-035 — Answer the parts that stand on their own
+**Date:** 2026-12-23 · **Status:** Accepted
+
+**Decision:** A message with several parts, where one part needs the owner, is still `ask_owner`, but the holding reply now answers the parts that stand on their own and says the team is checking the rest. A part stands on its own when public entries fully cover it, no internal entry sends it to the owner, and the answer doesn't depend on the owner's answer to another part. Three limits:
+- A part that needs the owner gets no answer from the bot, even when a public entry lists its price: if an internal entry says not to quote in this situation (several canvas pieces, for example), it isn't quoted.
+- In an order with an item the bot can't price, it may price the items it can, but never a total for the whole order.
+- Parts that depend on each other (whether a whole order can be ready by a time when one item's timing is unknown, a choice the owner's answer could change) are not answered at all: one complete answer comes once the owner replies, as before.
+
+`question_for_owner` now says what the customer was already told (or that nothing was answered), and the learning call (`learn.md`) is told not to contradict those facts and to focus on what was still open. The rule supersedes D-020's "the holding reply doesn't answer the covered parts". Code: the prompt, the `reply` and `question_for_owner` field descriptions, and the eval (`expected_amounts` now also allowed on `ask_owner` cases, to check the parts answered).
+
+**Why:** A real chat on The Plug's website (23 Dec 2026): "I need a printed tumbler or mug, how much, and can it be ready today or tomorrow morning?" Tumblers weren't in the KB, so the whole message waited for the owner, although the mug (€12, printed on the spot, so today) was fully covered. For a 24/7 walk-in shop, a customer who needs something today gets nothing usable until the owner replies, which can take hours. The old rule existed to avoid two messages that overlap or contradict each other; the limits above keep that protection where it matters (totals, timings and choices that hang on the owner's answer), and telling the owner and the learning call what was already said keeps the later answer consistent.
+
+The first wording had two problems, both caught by the eval: (1) in website mode the bot quoted two canvas prints that `print-canvas-internal` sends to the owner; on the old prompt it never did. Being allowed to answer some parts made it treat a listed price as answerable, so the "a part that needs the owner gets no answer" line was added. (2) A strict "a total for an order with an unpriced item: answer no part" example was ignored 3 times out of 3 (the bot priced the mugs and held back the total). That matched the owner's own condition ("if the price of one part hangs on your answer, it waits"), so the rule was reworded to allow item prices and forbid only the whole-order total.
+
+Rejected: keeping the old rule (safe, but slow exactly when customers are in a hurry); and answering covered parts with no limits (gives partial totals and early "yes, today" answers that the owner's reply could undo).
+
+**Consequences:** Engine v1.2.0. Eval: 148 cases (q142-q148 new; q096 now accepts either DTF timing entry; q108 relabelled to a `lead` handoff, because three A2 canvases come to at least €105 and `policy-large-orders` takes priority over the canvas rule). Results on GPT-6 Luna (`medium`, 2026-12-23): 144/148 in both modes, all new cases right, no wrong handoff reasons, no wrong amounts. Remaining misses are known: q069 (set aside), the over-€100 slip on q090/q105 (D-014's price calculator, parked), q108 (sometimes `ask_owner` instead of the `lead` handoff, a safe miss), q026 in website mode (a citation, the answer was right). Regressions were checked by rerunning each failure on the old prompt. A Jawab inbox answer may now follow a holding reply that already gave some facts; the learning call handles that.
 
 ---
 

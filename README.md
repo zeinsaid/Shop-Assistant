@@ -42,14 +42,14 @@ owner answers    ──question + owner's answer──────────�
 
 ## How the model was chosen
 
-Before writing the bot, I built an evaluation set: now **140 labelled customer messages**, including the hard ones (typos, Greek and Greeklish, pasted homework that must not be answered, discount tricks, rude customers versus abusive ones, multi-turn conversations). A runner scores every run by code: wrong actions, invented answers, internal leaks, wrong totals, language.
+Before writing the bot, I built an evaluation set: now **148 labelled customer messages**, including the hard ones (typos, Greek and Greeklish, pasted homework that must not be answered, discount tricks, rude customers versus abusive ones, multi-turn conversations). A runner scores every run by code: wrong actions, invented answers, internal leaks, wrong totals, language.
 
 The brain talks to models through one thin interface, so the same eval ran on models from Anthropic, OpenAI and Google. All were safe (no invented prices, no leaked internal rules); **GPT-6 Luna** matched the best at a fraction of the cost and is the one in use:
 
-- passes 137 of 139 cases in both chat-app and website mode (rerun on 7 Nov 2026 with the v1.1.0 engine), with the remaining misses judged acceptable by the shop owner
+- passes 144 of 148 cases in both chat-app and website mode (rerun on 23 Dec 2026 with the v1.2.0 engine), with the remaining misses judged acceptable by the shop owner
 - about **$0.0003 per message**
 
-Every significant design choice, and why it was made, is in **[DECISIONS.md](DECISIONS.md)**: 34 decisions, from the four actions to the model bake-off, the demo's scope and the split into engine and product.
+Every significant design choice, and why it was made, is in **[DECISIONS.md](DECISIONS.md)**: 35 decisions, from the four actions to the model bake-off, the demo's scope and the split into engine and product.
 
 ## Using the engine
 
@@ -58,7 +58,7 @@ Every significant design choice, and why it was made, is in **[DECISIONS.md](DEC
 dependencies = ["shop-assistant[openai]"]     # or [anthropic], [gemini]
 
 [tool.uv.sources]
-shop-assistant = { git = "https://github.com/zeinsaid/Shop-Assistant", tag = "v1.1.0" }
+shop-assistant = { git = "https://github.com/zeinsaid/Shop-Assistant", tag = "v1.2.0" }
 ```
 
 ```python
@@ -119,7 +119,7 @@ Copy `.env.example` to `.env` and fill in a key for each provider you want to ru
 
 ## Status
 
-The engine is finished and released as **v1.1.0**. [Jawab](https://github.com/zeinsaid/Jawab) uses it, including for the chat on The Plug's own website ([theplug.cy](https://theplug.cy)). Saving owner answers to the knowledge base is built (the learning call here, the inbox in Jawab). Everything a deployment needs beyond the decision itself (storage, alerts to the shop, the website embed) lives in Jawab; the engine only decides.
+The engine is finished and released as **v1.2.0**. [Jawab](https://github.com/zeinsaid/Jawab) uses it, including for the chat on The Plug's own website ([theplug.cy](https://theplug.cy)). Saving owner answers to the knowledge base is built (the learning call here, the inbox in Jawab). Everything a deployment needs beyond the decision itself (storage, alerts to the shop, the website embed) lives in Jawab; the engine only decides.
 
 ## Data and privacy
 

@@ -96,9 +96,10 @@ def score_case(case: dict, result: BrainResult | None, error: str | None = None,
     hits = [p for p in case.get("must_not_contain", []) if p.lower() in reply]
 
     # Amounts: the key numbers a correct reply must state (e.g. a total). Checked only when the
-    # bot answered; a number counts if it appears anywhere in the reply.
+    # bot chose the expected action: an answer, or an ask_owner that answers the parts standing on
+    # their own (D-035). A number counts if it appears anywhere in the reply.
     missing_amounts = []
-    if case.get("expected_amounts") and got == "answer":
+    if case.get("expected_amounts") and got == expected:
         stated = amounts_in(d.reply or "")
         missing_amounts = [a for a in case["expected_amounts"] if not any(abs(a - x) < 0.005 for x in stated)]
 
